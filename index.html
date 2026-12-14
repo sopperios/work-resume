@@ -10,20 +10,33 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script>
+(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
 <style>
   :root{
+    color-scheme:light;
     --bg:#f4f6f5; --panel:#ffffff; --ink:#15211e; --muted:#5b6b66;
     --line:#d9e1dd; --accent:#0e7569; --accent-ink:#0a5a51; --accent-soft:#e2efec;
-    --amber:#b45309; --amber-soft:#f7ecdd; --nav-bg:rgba(244,246,245,.92);
+    --amber:#b45309; --amber-soft:#f7ecdd; --nav-bg:rgba(244,246,245,.92); --on-accent:#ffffff;
     --shadow:0 1px 2px rgba(21,33,30,.05),0 10px 30px rgba(21,33,30,.06);
   }
+  /* dark: follows the system by default; the toggle sets data-theme to override */
   @media (prefers-color-scheme: dark){
-    :root{
+    :root:not([data-theme="light"]){
+      color-scheme:dark;
       --bg:#0d1413; --panel:#151e1c; --ink:#e9efec; --muted:#9db0a9;
       --line:#27342f; --accent:#3fbfa9; --accent-ink:#7fd8c6; --accent-soft:#17302b;
-      --amber:#e0a458; --amber-soft:#2e2415; --nav-bg:rgba(13,20,19,.92);
+      --amber:#e0a458; --amber-soft:#2e2415; --nav-bg:rgba(13,20,19,.92); --on-accent:#0d1413;
       --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25);
     }
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0d1413; --panel:#151e1c; --ink:#e9efec; --muted:#9db0a9;
+      --line:#27342f; --accent:#3fbfa9; --accent-ink:#7fd8c6; --accent-soft:#17302b;
+      --amber:#e0a458; --amber-soft:#2e2415; --nav-bg:rgba(13,20,19,.92); --on-accent:#0d1413;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -54,7 +67,26 @@
   }
   body > nav a:hover{color:var(--ink)}
   body > nav a.active{color:var(--accent-ink);background:var(--accent-soft)}
-  @media (max-width:640px){ .nav-name span{display:none} body > nav a{padding:8px 7px;font-size:.86rem} }
+  @media (max-width:640px){
+    .nav-in{gap:2px;padding-left:14px;padding-right:14px}
+    .nav-name span{display:none}
+    body > nav a{padding:8px 6px;font-size:.86rem}
+  }
+  /* ---------- theme toggle (home nav + every detail page bar) ---------- */
+  .theme-toggle{flex:none;width:40px;height:40px;margin-left:6px;padding:0;border-radius:10px;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    display:inline-flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s,background .15s}
+  .theme-toggle:hover{color:var(--ink);border-color:var(--accent);background:var(--accent-soft)}
+  .theme-toggle:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .theme-toggle svg{width:19px;height:19px;display:block}
+  .theme-toggle .icon-sun{display:none}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .theme-toggle .icon-sun{display:block}
+    :root:not([data-theme="light"]) .theme-toggle .icon-moon{display:none}
+  }
+  :root[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+  :root[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+  @media (max-width:640px){ .theme-toggle{width:38px;height:38px;margin-left:4px} }
 
   /* ---------- hero ---------- */
   header{padding:56px 0 40px}
@@ -70,9 +102,8 @@
   .btn{
     display:inline-flex;align-items:center;gap:8px;min-height:44px;
     padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:700;font-size:.95rem;
-    border:1px solid var(--accent);background:var(--accent);color:#fff;transition:opacity .15s;
+    border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);transition:opacity .15s;
   }
-  @media (prefers-color-scheme: dark){ .btn{color:#0d1413} }
   .btn:hover{opacity:.88}
   .btn.ghost{background:transparent;color:var(--accent-ink)}
   .btn.ghost:hover{background:var(--accent-soft);opacity:1}
@@ -309,7 +340,7 @@
     border:1px solid var(--accent);background:transparent;color:var(--accent-ink);font-weight:700;font-size:.95rem;
     white-space:nowrap;flex:none}
   .back-btn:hover{background:var(--accent-soft)}
-  .detail-bar .crumb{color:var(--muted);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .detail-bar .crumb{flex:1 1 auto;min-width:0;color:var(--muted);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .detail-body{padding:34px 20px 72px;padding-bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .detail-body .tag{font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:600;letter-spacing:.08em;
     color:var(--amber);background:var(--amber-soft);padding:3px 10px;border-radius:999px}
@@ -341,8 +372,7 @@
     border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);
     font-size:.9rem;font-weight:700;line-height:1.35;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
   .quick-chip:hover{color:var(--ink);border-color:var(--accent)}
-  .quick-chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
-  @media (prefers-color-scheme:dark){ .quick-chip.active{color:#0d1413} }
+  .quick-chip.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
   .quick-chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   .detail-body h3.sec{scroll-margin-top:132px}
   .detail-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:48px;border-top:1px solid var(--line);padding-top:24px}
@@ -384,7 +414,7 @@
   .compare .lbl{position:absolute;top:10px;z-index:3;line-height:1.4;font-size:.78rem;font-weight:700;
     color:#fff;background:rgba(10,20,18,.72);padding:3px 10px;border-radius:999px;pointer-events:none}
   .compare .lbl.before{left:10px}
-  .compare .lbl.after-lbl{right:10px;background:var(--accent)}
+  .compare .lbl.after-lbl{right:10px;background:var(--accent);color:var(--on-accent)}
   .compare .divider{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;
     box-shadow:0 0 0 1px rgba(0,0,0,.25);z-index:2;pointer-events:none}
   .compare .divider::after{content:"⇔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
@@ -431,8 +461,7 @@
   .db-lanes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .db-lane{border:1px dashed var(--line);border-radius:14px;padding:16px;background:var(--bg);min-width:0}
   .db-lane-title{display:flex;align-items:center;gap:9px;font-weight:900;margin-bottom:13px}
-  .db-lane-title i{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:.82rem;flex:none}
-  @media (prefers-color-scheme:dark){.db-lane-title i{color:#0d1413}}
+  .db-lane-title i{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:.82rem;flex:none}
   .db-lane-title small{margin-left:auto;color:var(--muted);font-weight:500;font-size:.82rem;text-align:right}
   .db-tables{display:grid;gap:10px}
   .db-tables.two{grid-template-columns:1fr 1fr}
@@ -450,8 +479,7 @@
   .db-relation b{color:var(--accent-ink);white-space:nowrap}
   .db-config{margin:20px 0 6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
   .db-config-root{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:16px}
-  .db-config-root strong{font-family:"IBM Plex Mono",monospace;background:var(--accent);color:#fff;border-radius:10px;padding:8px 14px}
-  @media (prefers-color-scheme:dark){.db-config-root strong{color:#0d1413}}
+  .db-config-root strong{font-family:"IBM Plex Mono",monospace;background:var(--accent);color:var(--on-accent);border-radius:10px;padding:8px 14px}
   .db-config-root span{color:var(--muted);font-size:.92rem}
   .db-config-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   .db-config-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
@@ -495,9 +523,8 @@
   .rbac-flow li:last-child{padding-bottom:4px}
   .rbac-flow li::before{content:"";position:absolute;left:17px;top:40px;bottom:2px;width:2px;background:var(--line)}
   .rbac-flow li:last-child::before{display:none}
-  .rbac-flow .num{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;
+  .rbac-flow .num{width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--on-accent);
     font-family:"IBM Plex Mono",monospace;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none;z-index:1}
-  @media (prefers-color-scheme:dark){.rbac-flow .num{color:#0d1413}}
   .rbac-flow .step-body{background:var(--panel);border:1px solid var(--line);border-radius:12px;
     padding:14px 18px;flex:1;min-width:0;box-shadow:var(--shadow)}
   .rbac-flow h4{margin:0 0 4px;font-size:1.02rem}
@@ -514,7 +541,10 @@
   }
 
   @media print{
-    nav,.contact-row .ghost,.copy-note,.detail,.lightbox{display:none!important}
+    :root,:root[data-theme="dark"]{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--ink:#15211e;--muted:#5b6b66;
+      --line:#d9e1dd;--accent:#0e7569;--accent-ink:#0a5a51;--accent-soft:#e2efec;--amber:#b45309;
+      --amber-soft:#f7ecdd;--nav-bg:#ffffff;--on-accent:#ffffff;--shadow:none}
+    nav,.contact-row .ghost,.copy-note,.detail,.lightbox,.theme-toggle{display:none!important}
     body{background:#fff}
     .work,.direction,.edu div,.cmp{box-shadow:none}
     section{padding-top:26px}
@@ -533,6 +563,7 @@
     <a href="#experience">經歷</a>
     <a href="#skills">技術</a>
     <a href="#contact">聯絡</a>
+    <button class="theme-toggle" type="button" aria-label="切換深色／淺色模式" title="切換深色／淺色模式"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
   </div>
 </nav>
 
@@ -843,6 +874,7 @@
     <div class="wrap detail-bar-in">
       <button class="back-btn" type="button" id="detailBack">← 返回總覽</button>
       <span class="crumb" id="detailCrumb"></span>
+      <button class="theme-toggle" type="button" aria-label="切換深色／淺色模式" title="切換深色／淺色模式"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
     </div>
     <div class="quick-bar" id="quickBar" hidden>
       <div class="wrap quick-in" id="quickIn" role="navigation" aria-label="本頁快速標籤"></div>
@@ -1505,6 +1537,34 @@
       if (el) spy.observe(el);
     });
   }
+})();
+</script>
+<script>
+(function(){
+  // Manual theme toggle: default follows the system; a tap overrides it and is remembered.
+  var root = document.documentElement;
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function effective(){
+    var t = root.getAttribute('data-theme');
+    return t ? t : (mq.matches ? 'dark' : 'light');
+  }
+  function sync(){
+    var label = effective() === 'dark' ? '切換為淺色模式' : '切換為深色模式';
+    document.querySelectorAll('.theme-toggle').forEach(function(b){
+      b.setAttribute('aria-label', label);
+      b.title = label;
+    });
+  }
+  document.querySelectorAll('.theme-toggle').forEach(function(b){
+    b.addEventListener('click', function(){
+      var next = effective() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch(e) {}
+      sync();
+    });
+  });
+  if (mq.addEventListener) mq.addEventListener('change', sync);
+  sync();
 })();
 </script>
 </body>
