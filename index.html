@@ -39,8 +39,8 @@
   .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
   button{font:inherit;cursor:pointer}
 
-  /* ---------- nav ---------- */
-  nav{
+  /* ---------- nav (top bar only; detail pages have their own .detail-nav) ---------- */
+  body > nav{
     position:sticky;top:0;z-index:20;background:var(--nav-bg);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     border-bottom:1px solid var(--line);
@@ -48,13 +48,13 @@
   .nav-in{display:flex;align-items:center;gap:6px;min-height:54px;flex-wrap:wrap;padding-top:4px;padding-bottom:4px}
   .nav-name{font-weight:900;letter-spacing:.04em;margin-right:auto;font-size:1.02rem;white-space:nowrap}
   .nav-name span{color:var(--muted);font-weight:500;font-size:.82rem;margin-left:8px}
-  nav a{
+  body > nav a{
     color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500;
     padding:8px 10px;border-radius:8px;min-height:36px;display:inline-flex;align-items:center;
   }
-  nav a:hover{color:var(--ink)}
-  nav a.active{color:var(--accent-ink);background:var(--accent-soft)}
-  @media (max-width:640px){ .nav-name span{display:none} nav a{padding:8px 7px;font-size:.86rem} }
+  body > nav a:hover{color:var(--ink)}
+  body > nav a.active{color:var(--accent-ink);background:var(--accent-soft)}
+  @media (max-width:640px){ .nav-name span{display:none} body > nav a{padding:8px 7px;font-size:.86rem} }
 
   /* ---------- hero ---------- */
   header{padding:56px 0 40px}
@@ -167,13 +167,22 @@
   @media (max-width:460px){ .flow{grid-template-columns:1fr} }
 
   /* compare table */
-  .cmp{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
-  .cmp th,.cmp td{text-align:left;padding:13px 18px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.96rem}
+  .cmp-wrap{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .cmp{display:table;width:100%;min-width:100%;border-collapse:collapse;table-layout:fixed}
+  /* Column widths on the cells as well as the colgroup, so WebKit
+     stretches the table to the full container width too. */
+  .cmp th:first-child,.cmp td:first-child{width:16%}
+  .cmp th:nth-child(2),.cmp td:nth-child(2),
+  .cmp th:nth-child(3),.cmp td:nth-child(3){width:42%}
+  .cmp th,.cmp td{text-align:left;padding:13px 18px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.96rem;overflow-wrap:break-word}
   .cmp thead th{background:var(--accent-soft);color:var(--accent-ink);font-size:.95rem}
-  .cmp tbody th{font-weight:700;white-space:nowrap;width:7.5em}
+  .cmp tbody th{font-weight:700;white-space:nowrap}
   .cmp tr:last-child th,.cmp tr:last-child td{border-bottom:none}
   @media (max-width:640px){
     .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:100%}
+    .cmp th:first-child,.cmp td:first-child,
+    .cmp th:nth-child(2),.cmp td:nth-child(2),
+    .cmp th:nth-child(3),.cmp td:nth-child(3){width:100%}
     .cmp thead{display:none}
     .cmp tr{padding:12px 16px;border-bottom:1px solid var(--line)}
     .cmp tr:last-child{border-bottom:none}
@@ -311,9 +320,27 @@
   .detail-body h3.sec + p{color:var(--muted);margin-top:12px;max-width:46em}
   .detail-cover{margin:22px 0 6px;line-height:0}
   .detail-cover img{width:100%;border-radius:16px;border:1px solid var(--line);display:block}
+  /* quick navigation chips inside detail pages */
+  .quick-bar{border-top:1px solid var(--line)}
+  .quick-bar[hidden]{display:none}
+  .quick-in{position:relative;display:flex;gap:8px;align-items:center;padding-top:9px;padding-bottom:9px;
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain}
+  .quick-in::-webkit-scrollbar{display:none}
+  .quick-chip{flex:none;display:inline-flex;align-items:center;min-height:38px;padding:7px 15px;
+    border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    font-size:.9rem;font-weight:700;line-height:1.35;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+  .quick-chip:hover{color:var(--ink);border-color:var(--accent)}
+  .quick-chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme:dark){ .quick-chip.active{color:#0d1413} }
+  .quick-chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .detail-body h3.sec{scroll-margin-top:132px}
   .detail-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:48px;border-top:1px solid var(--line);padding-top:24px}
   .detail-nav a{display:inline-flex;align-items:center;min-height:44px;padding:9px 16px;border-radius:10px;
-    border:1px solid var(--line);background:var(--panel);color:var(--accent-ink);text-decoration:none;font-weight:700;font-size:.93rem}
+    border:1px solid var(--line);background:var(--panel);color:var(--accent-ink);text-decoration:none;font-weight:700;font-size:.93rem;
+    transition:border-color .15s,background .15s}
+  .detail-nav a:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .detail-nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
   /* figures & gallery */
   figure.fig{margin:18px 0}
@@ -634,7 +661,8 @@
 
   <h3 class="other-head">跨專案技術對比</h3>
   <p class="other-sub">同一個人做的兩套全端系統：一套是對外收費的 SaaS，一套是企業內部系統。</p>
-  <table class="cmp">
+  <div class="cmp-wrap"><table class="cmp">
+    <colgroup><col style="width:16%"><col style="width:42%"><col style="width:42%"></colgroup>
     <thead><tr><th scope="col">維度</th><th scope="col">Boko（個人 SaaS）</th><th scope="col">MGL RDC（企業內部 · 一人全棧）</th></tr></thead>
     <tbody>
       <tr><th scope="row">前端</th><td data-label="Boko">Nuxt 3 + Nuxt UI</td><td data-label="MGL RDC">Nuxt 3 + Vuetify 3</td></tr>
@@ -645,7 +673,7 @@
       <tr><th scope="row">自動化</th><td data-label="Boko">AI 分析、cron 推播</td><td data-label="MGL RDC">Excel 匯入進度回報、SQL 備份</td></tr>
       <tr><th scope="row">環境</th><td data-label="Boko">單一 prod 部署</td><td data-label="MGL RDC">dev / uat / prod 三環境</td></tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <section id="experience" class="reveal">
@@ -805,6 +833,9 @@
     <div class="wrap detail-bar-in">
       <button class="back-btn" type="button" id="detailBack">← 返回總覽</button>
       <span class="crumb" id="detailCrumb"></span>
+    </div>
+    <div class="quick-bar" id="quickBar" hidden>
+      <div class="wrap quick-in" id="quickIn" role="navigation" aria-label="本頁快速標籤"></div>
     </div>
   </div>
   <div class="wrap detail-body" id="detailBody"></div>
@@ -1141,8 +1172,116 @@
   var detail = document.getElementById('detail');
   var body = document.getElementById('detailBody');
   var crumb = document.getElementById('detailCrumb');
+  var quickBar = document.getElementById('quickBar');
+  var quickIn = document.getElementById('quickIn');
   var current = null;
   var lastFocus = null;
+  var quickTargets = []; /* [{chip, el|null for top}] */
+  var quickTicking = false;
+
+  /* Short chip labels for the long section headings */
+  var QUICK_LABELS = {
+    '三專案系統架構': '架構圖',
+    '後端 API 雙路由設計': '雙路由',
+    '資料庫架構與多租戶隔離': '資料庫架構',
+    '資料隔離的四層防線': '四層防線',
+    '核心功能模組': '核心功能',
+    '預約流程': '預約流程',
+    '作品展示': '作品圖',
+    '改版比對 — 首頁': '首頁比對',
+    '改版比對 — 其他畫面': '其他畫面比對',
+    'RDC 內部系統架構': 'RDC 架構',
+    '認證與部署': '認證與部署',
+    'RBAC 權限架構與稽核': 'RBAC 權限',
+    '權限驗證流程': '驗證流程',
+    '設計亮點': '設計亮點',
+    '好車雲 / 車咕嚕 Hybrid App': 'Hybrid App',
+    '品牌官網': '品牌官網',
+    '高鐵 T-Express': '高鐵 T-Express',
+    '長榮航空': '長榮航空'
+  };
+
+  function detailBarHeight(){
+    var bar = detail.querySelector('.detail-bar');
+    return bar ? bar.offsetHeight : 0;
+  }
+  function scrollDetailTo(el){
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var top = 0;
+    if (el) {
+      top = detail.scrollTop + el.getBoundingClientRect().top
+        - detail.getBoundingClientRect().top - detailBarHeight() - 14;
+    }
+    detail.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
+  }
+  function setActiveQuick(index, reveal){
+    quickTargets.forEach(function(t, i){
+      var on = i === index;
+      t.chip.classList.toggle('active', on);
+      if (on) t.chip.setAttribute('aria-current', 'true');
+      else t.chip.removeAttribute('aria-current');
+    });
+    if (reveal && quickTargets[index]) {
+      var chip = quickTargets[index].chip;
+      var left = chip.offsetLeft - (quickIn.clientWidth - chip.offsetWidth) / 2;
+      quickIn.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+    }
+  }
+  function buildQuickNav(){
+    quickIn.innerHTML = '';
+    quickTargets = [];
+    var items = [{ label: '總覽', el: null }];
+    /* MGL opens with the IoT / RDC screenshots before its first heading */
+    var duo = body.querySelector('.duo');
+    if (duo) items.push({ label: 'IoT / RDC 畫面', el: duo });
+    body.querySelectorAll('h3.sec').forEach(function(h){
+      var text = h.textContent.trim();
+      items.push({ label: QUICK_LABELS[text] || text, el: h });
+    });
+    if (items.length === 1) {
+      /* Pages without section headings (e.g. 可樂旅遊): jump to the gallery */
+      var gallery = body.querySelector('.gallery');
+      if (gallery) items.push({ label: '作品圖', el: gallery });
+    }
+    items.forEach(function(item, i){
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'quick-chip';
+      chip.textContent = item.label;
+      chip.setAttribute('aria-label', '跳到「' + item.label + '」區塊');
+      chip.addEventListener('click', function(){
+        setActiveQuick(i, true);
+        scrollDetailTo(item.el);
+      });
+      quickIn.appendChild(chip);
+      quickTargets.push({ chip: chip, el: item.el });
+    });
+    quickBar.hidden = quickTargets.length < 2;
+    quickIn.scrollLeft = 0;
+    setActiveQuick(0, false);
+  }
+  function updateQuickSpy(){
+    quickTicking = false;
+    if (!current || quickTargets.length < 2) return;
+    var line = detail.getBoundingClientRect().top + detailBarHeight() + 24;
+    var active = 0;
+    quickTargets.forEach(function(t, i){
+      if (t.el && t.el.getBoundingClientRect().top <= line) active = i;
+    });
+    /* At the very bottom, highlight the last section even if it is short */
+    if (detail.scrollTop + detail.clientHeight >= detail.scrollHeight - 4) {
+      active = quickTargets.length - 1;
+    }
+    if (!quickTargets[active].chip.classList.contains('active')) {
+      setActiveQuick(active, true);
+    }
+  }
+  detail.addEventListener('scroll', function(){
+    if (!quickTicking) {
+      quickTicking = true;
+      window.requestAnimationFrame(updateQuickSpy);
+    }
+  }, { passive: true });
 
   function detailNav(id){
     var i = ORDER.indexOf(id);
@@ -1161,6 +1300,7 @@
     current = id;
     crumb.textContent = w.crumb;
     body.innerHTML = w.html + detailNav(id);
+    buildQuickNav();
     detail.hidden = false;
     detail.classList.add('open');
     document.body.classList.add('locked');
@@ -1207,10 +1347,20 @@
       var range = c.querySelector('input[type=range]');
       var after = c.querySelector('.after');
       var divider = c.querySelector('.divider');
+      var beforeLbl = c.querySelector('.lbl.before');
+      var afterLbl = c.querySelector('.lbl.after-lbl');
       function apply(){
         var v = Number(range.value);
         after.style.clipPath = 'inset(0 0 0 ' + v + '%)';
         divider.style.left = v + '%';
+        /* 一側展開超過 90% 時，被壓縮那側的標籤隨剩餘比例連續淡出：
+           剩 10% 時全顯，剩 0% 時完全隱藏，拖回中間自動恢復。 */
+        var beforeOp = Math.max(0, Math.min(1, v / 10));
+        var afterOp = Math.max(0, Math.min(1, (100 - v) / 10));
+        beforeLbl.style.opacity = beforeOp;
+        afterLbl.style.opacity = afterOp;
+        beforeLbl.setAttribute('aria-hidden', beforeOp === 0 ? 'true' : 'false');
+        afterLbl.setAttribute('aria-hidden', afterOp === 0 ? 'true' : 'false');
       }
       range.addEventListener('input', apply);
       apply();
@@ -1317,7 +1467,7 @@
 
   // Active nav link
   var links = {};
-  document.querySelectorAll('nav a[href^="#"]').forEach(function(a){
+  document.querySelectorAll('body > nav a[href^="#"]').forEach(function(a){
     links[a.getAttribute('href').slice(1)] = a;
   });
   if ('IntersectionObserver' in window) {
